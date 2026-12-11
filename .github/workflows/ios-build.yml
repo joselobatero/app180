@@ -62,7 +62,18 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
         run: |
           mkdir -p "$RUNNER_TEMP/apple_keys"
-          echo "$ASC_KEY_BASE64" | base64 --decode > "$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8"
+          KEY_FILE="$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8"
+          if printf '%s' "$ASC_KEY_BASE64" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_BASE64" | tr -d '\r' > "$KEY_FILE"
+          else
+            printf '%s' "$ASC_KEY_BASE64" | tr -d '[:space:]' | base64 --decode | tr -d '\r' > "$KEY_FILE"
+          fi
+          chmod 600 "$KEY_FILE"
+          if ! grep -q "BEGIN PRIVATE KEY" "$KEY_FILE"; then
+            echo "::error::El secreto ASC_KEY_BASE64 no es una clave .p8 válida (ni PEM ni Base64)."
+            exit 1
+          fi
+          echo "Clave .p8 verificada correctamente."
 
       - name: Build & Sign Archive (App Store / TestFlight)
         env:
