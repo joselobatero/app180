@@ -63,17 +63,38 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/apple_keys"
           KEY_FILE="$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8"
-          if printf '%s' "$ASC_KEY_BASE64" | grep -q "BEGIN PRIVATE KEY"; then
-            printf '%s\n' "$ASC_KEY_BASE64" | tr -d '\r' > "$KEY_FILE"
-          else
-            printf '%s' "$ASC_KEY_BASE64" | tr -d '[:space:]' | base64 --decode | tr -d '\r' > "$KEY_FILE"
-          fi
+          python3 - "$KEY_FILE" << 'EOF'
+          import base64, os, re, sys
+
+          out_path = sys.argv[1]
+          raw = os.environ.get("ASC_KEY_BASE64", "").strip()
+
+          pem = None
+          if "BEGIN PRIVATE KEY" in raw:
+              pem = raw.replace("\r\n", "\n").replace("\r", "\n")
+          else:
+              cleaned = re.sub(r"\s+", "", raw)
+              decoded = base64.b64decode(cleaned)
+              for enc in ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be"):
+                  try:
+                      txt = decoded.decode(enc)
+                      if "BEGIN PRIVATE KEY" in txt:
+                          pem = txt.replace("\r\n", "\n").replace("\r", "\n").strip()
+                          break
+                  except Exception:
+                      pass
+              if pem is None:
+                  # Fallback: user pasted inner base64 body of .p8 (DER PKCS#8)
+                  b64 = base64.b64encode(decoded).decode("ascii")
+                  lines = [b64[i:i+64] for i in range(0, len(b64), 64)]
+                  pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----"
+
+          with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+              f.write(pem.strip() + "\n")
+          EOF
           chmod 600 "$KEY_FILE"
-          if ! grep -q "BEGIN PRIVATE KEY" "$KEY_FILE"; then
-            echo "::error::El secreto ASC_KEY_BASE64 no es una clave .p8 válida (ni PEM ni Base64)."
-            exit 1
-          fi
-          echo "Clave .p8 verificada correctamente."
+          openssl pkey -in "$KEY_FILE" -noout
+          echo "Clave .p8 verificada y válida con OpenSSL."
 
       - name: Build & Sign Archive (App Store / TestFlight)
         env:
