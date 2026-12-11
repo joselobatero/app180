@@ -1,0 +1,71 @@
+import SwiftUI
+import FirebaseCore
+import FirebaseAuth
+
+@main
+struct App180App: App {
+    @StateObject private var authService = AuthenticationService()
+    @StateObject private var firestoreService = FirestoreService()
+    @StateObject private var gamification = GamificationManager()
+    @StateObject private var storeKit = StoreKitManager()
+    @StateObject private var screenTime = ScreenTimeManager()
+    
+    init() {
+        FirebaseApp.configure()
+    }
+    
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .environmentObject(authService)
+                .environmentObject(firestoreService)
+                .environmentObject(gamification)
+                .environmentObject(storeKit)
+                .environmentObject(screenTime)
+        }
+    }
+}
+
+struct ContentView: View {
+    @EnvironmentObject var authService: AuthenticationService
+    @EnvironmentObject var firestoreService: FirestoreService
+    @EnvironmentObject var gamification: GamificationManager
+    @EnvironmentObject var storeKit: StoreKitManager
+    @EnvironmentObject var screenTime: ScreenTimeManager
+    
+    @State private var hasCompletedOnboarding: Bool = false
+    
+    var body: some View {
+        Group {
+            if authService.isAuthenticated {
+                let hasAccess = storeKit.isSubscribed || authService.isWhitelistedTester
+                
+                if hasAccess {
+                    MainTabView(
+                        authService: authService,
+                        firestoreService: firestoreService,
+                        gamification: gamification,
+                        storeKit: storeKit
+                    )
+                } else {
+                    PaywallView(storeKit: storeKit) {
+                        // Dismiss handler
+                    }
+                }
+            } else {
+                OnboardingView(
+                    authService: authService,
+                    firestoreService: firestoreService,
+                    screenTime: screenTime
+                ) {
+                    hasCompletedOnboarding = true
+                }
+            }
+        }
+        .task {
+            if authService.isAuthenticated {
+                _ = await firestoreService.loadProfile()
+            }
+        }
+    }
+}

@@ -1,0 +1,18 @@
+[
+    {
+        "trigger": {
+            "url-filter": ".*(pornhub\\.com|xvideos\\.com|onlyfans\\.com|xhamster\\.com).*"
+        },
+        "action": {
+            "type": "block"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": ".*(nsfw|bikini|lenceria|sensual|hot).*"
+        },
+        "action": {
+            "type": "block"
+        }
+    }
+]

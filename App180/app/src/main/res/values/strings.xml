@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">App180</string>
+    <string name="accessibility_service_description">El servicio de 180 necesita acceder a la pantalla para detectar contenido explícito y activar el bloqueo de protección.</string>
+</resources>
