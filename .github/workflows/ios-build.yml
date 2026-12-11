@@ -31,10 +31,21 @@ jobs:
           if [ "$missing" -ne 0 ]; then exit 1; fi
           echo "Todos los secretos de Apple están presentes."
 
-      - name: Select Xcode 16
+      - name: Select Xcode with iOS SDK installed
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.2.app/Contents/Developer 2>/dev/null || true
+          if ! xcodebuild -showsdks | grep -q "iphoneos"; then
+            for x in /Applications/Xcode*.app; do
+              if [ -d "$x/Contents/Developer" ]; then
+                sudo xcode-select -s "$x/Contents/Developer"
+                if xcodebuild -showsdks | grep -q "iphoneos"; then
+                  echo "Selected Xcode with iOS SDK: $x"
+                  break
+                fi
+              fi
+            done
+          fi
           xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos
 
       - name: Install XcodeGen
         run: |
