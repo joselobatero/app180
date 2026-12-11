@@ -107,11 +107,9 @@ jobs:
           openssl pkey -in "$KEY_FILE" -noout
           echo "Clave .p8 verificada y válida con OpenSSL."
 
-      - name: Build & Sign Archive (App Store / TestFlight)
+      - name: Build Archive (Unsigned for App Store Export)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           cd App180_iOS
           xcodebuild archive \
@@ -122,10 +120,9 @@ jobs:
             -archivePath ./build/App180.xcarchive \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
 
       - name: Export & Upload to TestFlight (App Store Connect)
         env:
