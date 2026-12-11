@@ -31,18 +31,23 @@ jobs:
           if [ "$missing" -ne 0 ]; then exit 1; fi
           echo "Todos los secretos de Apple están presentes."
 
-      - name: Select Xcode with iOS SDK installed
+      - name: Select latest Xcode (26+ with iOS 26 SDK)
         run: |
-          if ! xcodebuild -showsdks | grep -q "iphoneos"; then
-            for x in /Applications/Xcode*.app; do
-              if [ -d "$x/Contents/Developer" ]; then
-                sudo xcode-select -s "$x/Contents/Developer"
-                if xcodebuild -showsdks | grep -q "iphoneos"; then
-                  echo "Selected Xcode with iOS SDK: $x"
-                  break
-                fi
+          echo "Installed Xcode versions:"
+          ls -d /Applications/Xcode*.app
+          SELECTED=""
+          for x in $(ls -d /Applications/Xcode*.app | sort -V -r); do
+            if [ -d "$x/Contents/Developer" ]; then
+              sudo xcode-select -s "$x/Contents/Developer"
+              if xcodebuild -showsdks 2>/dev/null | grep -qE "iphoneos(2[6-9]|[3-9][0-9])"; then
+                SELECTED="$x"
+                echo "Selected Xcode with iOS 26+ SDK: $x"
+                break
               fi
-            done
+            fi
+          done
+          if [ -z "$SELECTED" ]; then
+            echo "::warning::No Xcode with iOS 26+ SDK found on this runner. Listing available SDKs:"
           fi
           xcodebuild -version
           xcodebuild -showsdks | grep iphoneos
