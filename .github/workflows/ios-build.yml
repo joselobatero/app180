@@ -112,9 +112,11 @@ jobs:
           openssl pkey -in "$KEY_FILE" -noout
           echo "Clave .p8 verificada y válida con OpenSSL."
 
-      - name: Build Archive (Unsigned for App Store Export)
+      - name: Build & Sign Archive (Official Apple Automatic Signing)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           cd App180_iOS
           xcodebuild archive \
@@ -125,11 +127,12 @@ jobs:
             -archivePath ./build/App180.xcarchive \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
 
-      - name: Export IPA, Sign Embedded Frameworks & Upload to TestFlight
+      - name: Export & Upload to TestFlight (App Store Connect)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -145,51 +148,6 @@ jobs:
             -authenticationKeyPath "$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-
-          echo "=== Available signing identities ==="
-          security find-identity -v -p codesigning
-
-          DIST_HASH=$(security find-identity -v -p codesigning | grep "Apple Distribution" | head -n 1 | awk '{print $2}')
-          if [ -z "$DIST_HASH" ]; then
-            echo "::error::No Apple Distribution certificate found in keychain after exportArchive."
-            exit 1
-          fi
-          echo "Using Apple Distribution identity: $DIST_HASH"
-
-          WORK_DIR="$RUNNER_TEMP/resign_ipa"
-          rm -rf "$WORK_DIR"
-          mkdir -p "$WORK_DIR"
-          unzip -q ./build/export/App180.ipa -d "$WORK_DIR"
-
-          APP_PATH="$WORK_DIR/Payload/App180.app"
-          if [ -d "$APP_PATH/Frameworks" ]; then
-            for fw in "$APP_PATH/Frameworks"/*.framework; do
-              if [ -d "$fw" ]; then
-                echo "Signing framework: $(basename "$fw")"
-                codesign --force --sign "$DIST_HASH" --timestamp=none "$fw"
-              fi
-            done
-          fi
-
-          # Preserve original app entitlements and re-sign main app bundle (without --deep so SafariBlocker keeps its own entitlements)
-          codesign -d --entitlements :- "$APP_PATH" > "$WORK_DIR/app.entitlements" 2>/dev/null
-          codesign --force --sign "$DIST_HASH" --entitlements "$WORK_DIR/app.entitlements" --timestamp=none "$APP_PATH"
-
-          echo "Verifying signed bundle..."
-          codesign --verify --deep --strict "$APP_PATH"
-
-          cd "$WORK_DIR"
-          zip -qry "$RUNNER_TEMP/App180_signed.ipa" Payload
-
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          cp "$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8" "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
-
-          echo "Uploading signed IPA to App Store Connect / TestFlight..."
-          xcrun altool --upload-app \
-            --type ios \
-            -f "$RUNNER_TEMP/App180_signed.ipa" \
-            --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
 
       - name: Cleanup API Key
         if: always()
