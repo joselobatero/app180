@@ -112,6 +112,65 @@ jobs:
           openssl pkey -in "$KEY_FILE" -noout
           echo "Clave .p8 verificada y válida con OpenSSL."
 
+      - name: Cleanup Stale Development Certificates (CI Ephemeral Runners)
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          KEY_FILE="$RUNNER_TEMP/apple_keys/AuthKey_${ASC_KEY_ID}.p8"
+          python3 - "$KEY_FILE" "$ASC_KEY_ID" "$ASC_ISSUER_ID" << 'EOF'
+          import base64, json, subprocess, sys, time, urllib.request
+
+          key_file, key_id, issuer_id = sys.argv[1], sys.argv[2], sys.argv[3]
+
+          def b64url(data: bytes) -> str:
+              return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+          def der_to_raw_rs(der: bytes) -> bytes:
+              # Parse ASN.1 SEQUENCE { INTEGER r, INTEGER s } for P-256 (32 bytes each)
+              assert der[0] == 0x30
+              idx = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+              assert der[idx] == 0x02
+              r_len = der[idx + 1]
+              r = int.from_bytes(der[idx + 2 : idx + 2 + r_len], "big")
+              idx = idx + 2 + r_len
+              assert der[idx] == 0x02
+              s_len = der[idx + 1]
+              s = int.from_bytes(der[idx + 2 : idx + 2 + s_len], "big")
+              return r.to_bytes(32, "big") + s.to_bytes(32, "big")
+
+          now = int(time.time())
+          header = b64url(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}, separators=(",", ":")).encode())
+          payload = b64url(json.dumps({"iss": issuer_id, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}, separators=(",", ":")).encode())
+          signing_input = f"{header}.{payload}".encode("ascii")
+
+          der_sig = subprocess.check_output(
+              ["openssl", "dgst", "-sha256", "-sign", key_file],
+              input=signing_input,
+          )
+          token = f"{header}.{payload}.{b64url(der_to_raw_rs(der_sig))}"
+
+          headers = {"Authorization": f"Bearer {token}"}
+          url = "https://api.appstoreconnect.apple.com/v1/certificates?filter[certificateType]=DEVELOPMENT,IOS_DEVELOPMENT"
+          req = urllib.request.Request(url, headers=headers)
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          certs = data.get("data", [])
+          print(f"Found {len(certs)} stale Development certificate(s).")
+          for c in certs:
+              cid = c["id"]
+              cname = c.get("attributes", {}).get("name", "")
+              print(f"Revoking stale Development certificate: {cid} ({cname})")
+              del_req = urllib.request.Request(
+                  f"https://api.appstoreconnect.apple.com/v1/certificates/{cid}",
+                  headers=headers,
+                  method="DELETE",
+              )
+              with urllib.request.urlopen(del_req) as del_resp:
+                  print(f"Revoked {cid}: HTTP {del_resp.status}")
+          EOF
+
       - name: Build & Sign Archive (Official Apple Automatic Signing)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
