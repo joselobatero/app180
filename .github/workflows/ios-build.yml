@@ -112,7 +112,7 @@ jobs:
           openssl pkey -in "$KEY_FILE" -noout
           echo "Clave .p8 verificada y válida con OpenSSL."
 
-      - name: Build Archive (Unsigned for App Store Export)
+      - name: Build Archive (Ad-Hoc for App Store Re-signing)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
@@ -125,9 +125,9 @@ jobs:
             -archivePath ./build/App180.xcarchive \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO
+            CODE_SIGNING_ALLOWED=YES
 
       - name: Export & Upload to TestFlight (App Store Connect)
         env:
