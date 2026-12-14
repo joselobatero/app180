@@ -158,5 +158,6 @@ struct SOSView: View {
                 .padding(.horizontal, 20)
             }
         }
+        .preferredColorScheme(.dark)
     }
 }

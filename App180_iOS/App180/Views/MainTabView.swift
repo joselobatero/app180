@@ -5,6 +5,7 @@ struct MainTabView: View {
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
     @ObservedObject var storeKit: StoreKitManager
+    @EnvironmentObject var themeManager: ThemeManager
     
     @State private var selectedTab = 0
     @State private var showingSOS = false
@@ -55,6 +56,7 @@ struct MainTabView: View {
             DevotionalView(gamification: gamification) {
                 showingDevotional = false
             }
+            .preferredColorScheme(themeManager.isDarkMode ? .dark : .light)
         }
     }
 }
@@ -63,10 +65,18 @@ struct ProfileSettingsView: View {
     @ObservedObject var authService: AuthenticationService
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
+    @EnvironmentObject var themeManager: ThemeManager
     
     var body: some View {
         NavigationView {
             List {
+                Section(header: Text("Apariencia")) {
+                    Toggle(isOn: $themeManager.isDarkMode) {
+                        Label("Modo Oscuro", systemImage: themeManager.isDarkMode ? "moon.fill" : "sun.max.fill")
+                    }
+                    .tint(App180Colors.accentGreen)
+                }
+
                 Section(header: Text("Mi Cuenta")) {
                     HStack {
                         Text("Nombre")

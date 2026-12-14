@@ -9,6 +9,7 @@ struct App180App: App {
     @StateObject private var gamification = GamificationManager()
     @StateObject private var storeKit = StoreKitManager()
     @StateObject private var screenTime = ScreenTimeManager()
+    @StateObject private var themeManager = ThemeManager()
     
     init() {
         FirebaseApp.configure()
@@ -22,6 +23,8 @@ struct App180App: App {
                 .environmentObject(gamification)
                 .environmentObject(storeKit)
                 .environmentObject(screenTime)
+                .environmentObject(themeManager)
+                .preferredColorScheme(themeManager.isDarkMode ? .dark : .light)
         }
     }
 }
@@ -32,6 +35,7 @@ struct ContentView: View {
     @EnvironmentObject var gamification: GamificationManager
     @EnvironmentObject var storeKit: StoreKitManager
     @EnvironmentObject var screenTime: ScreenTimeManager
+    @EnvironmentObject var themeManager: ThemeManager
     
     @State private var hasCompletedOnboarding: Bool = false
     

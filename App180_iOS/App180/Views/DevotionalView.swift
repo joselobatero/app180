@@ -49,7 +49,7 @@ struct DevotionalView: View {
                         
                         Text("Ojos Puros en un Mundo Ciego")
                             .font(.system(size: 22, weight: .bold))
-                            .foregroundColor(App180Colors.textLight)
+                            .foregroundColor(.white)
                     }
                     .padding(20)
                 }

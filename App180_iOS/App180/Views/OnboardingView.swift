@@ -4,6 +4,7 @@ struct OnboardingView: View {
     @ObservedObject var authService: AuthenticationService
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var screenTime: ScreenTimeManager
+    @EnvironmentObject var themeManager: ThemeManager
     var onFinish: () -> Void
     
     @State private var currentStep = 1
@@ -130,18 +131,20 @@ struct OnboardingView: View {
                                     .font(.system(size: 14))
                                     .foregroundColor(App180Colors.textMuted)
                                 
-                                TextField("Teléfono con código de país (ej: +569...)", text: $partnerPhone)
+                                TextField("", text: $partnerPhone, prompt: Text("Teléfono con código de país (ej: +569...)").foregroundColor(App180Colors.placeholderText))
                                     .keyboardType(.phonePad)
                                     .padding(14)
-                                    .background(App180Colors.cardBackground)
+                                    .background(App180Colors.inputBackground)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                                     .cornerRadius(12)
                                     .foregroundColor(App180Colors.textLight)
                                 
-                                TextField("Correo de tu compañero", text: $partnerEmail)
+                                TextField("", text: $partnerEmail, prompt: Text("Correo de tu compañero").foregroundColor(App180Colors.placeholderText))
                                     .keyboardType(.emailAddress)
                                     .autocapitalization(.none)
                                     .padding(14)
-                                    .background(App180Colors.cardBackground)
+                                    .background(App180Colors.inputBackground)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                                     .cornerRadius(12)
                                     .foregroundColor(App180Colors.textLight)
                                 
@@ -168,23 +171,26 @@ struct OnboardingView: View {
                                     .font(.system(size: 14))
                                     .foregroundColor(App180Colors.textMuted)
                                 
-                                TextField("Tu nombre", text: $name)
+                                TextField("", text: $name, prompt: Text("Tu nombre").foregroundColor(App180Colors.placeholderText))
                                     .padding(14)
-                                    .background(App180Colors.cardBackground)
+                                    .background(App180Colors.inputBackground)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                                     .cornerRadius(12)
                                     .foregroundColor(App180Colors.textLight)
                                 
-                                TextField("Tu correo electrónico", text: $email)
+                                TextField("", text: $email, prompt: Text("Tu correo electrónico").foregroundColor(App180Colors.placeholderText))
                                     .keyboardType(.emailAddress)
                                     .autocapitalization(.none)
                                     .padding(14)
-                                    .background(App180Colors.cardBackground)
+                                    .background(App180Colors.inputBackground)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                                     .cornerRadius(12)
                                     .foregroundColor(App180Colors.textLight)
                                 
-                                SecureField("Tu contraseña (mínimo 6 caracteres)", text: $password)
+                                SecureField("", text: $password, prompt: Text("Tu contraseña (mínimo 6 caracteres)").foregroundColor(App180Colors.placeholderText))
                                     .padding(14)
-                                    .background(App180Colors.cardBackground)
+                                    .background(App180Colors.inputBackground)
+                                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                                     .cornerRadius(12)
                                     .foregroundColor(App180Colors.textLight)
                                 
@@ -369,24 +375,26 @@ struct OnboardingView: View {
         }
         .sheet(isPresented: $showingLogin) {
             ZStack {
-                App180Colors.cardBackground.ignoresSafeArea()
+                App180Colors.darkBackground.ignoresSafeArea()
                 
                 VStack(spacing: 20) {
                     Text("Iniciar Sesión")
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(App180Colors.textLight)
                     
-                    TextField("Correo", text: $loginEmail)
+                    TextField("", text: $loginEmail, prompt: Text("Correo electrónico").foregroundColor(App180Colors.placeholderText))
                         .keyboardType(.emailAddress)
                         .autocapitalization(.none)
                         .padding(14)
-                        .background(App180Colors.darkBackground)
+                        .background(App180Colors.inputBackground)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                         .cornerRadius(12)
                         .foregroundColor(App180Colors.textLight)
                     
-                    SecureField("Contraseña", text: $loginPassword)
+                    SecureField("", text: $loginPassword, prompt: Text("Contraseña").foregroundColor(App180Colors.placeholderText))
                         .padding(14)
-                        .background(App180Colors.darkBackground)
+                        .background(App180Colors.inputBackground)
+                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(App180Colors.inputBorder, lineWidth: 1))
                         .cornerRadius(12)
                         .foregroundColor(App180Colors.textLight)
                     
@@ -426,6 +434,7 @@ struct OnboardingView: View {
                 }
                 .padding(24)
             }
+            .preferredColorScheme(themeManager.isDarkMode ? .dark : .light)
         }
     }
 }
@@ -455,8 +464,8 @@ struct QuestionView: View {
                     }) {
                         HStack {
                             Text(opt)
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundColor(selected == opt ? .white : App180Colors.textLight)
+                                .font(.system(size: 15, weight: selected == opt ? .bold : .medium))
+                                .foregroundColor(App180Colors.textLight)
                             Spacer()
                             if selected == opt {
                                 Image(systemName: "checkmark")
@@ -467,7 +476,7 @@ struct QuestionView: View {
                         .background(selected == opt ? App180Colors.accentGreen.opacity(0.15) : App180Colors.cardBackground)
                         .overlay(
                             RoundedRectangle(cornerRadius: 14)
-                                .stroke(selected == opt ? App180Colors.accentGreen : Color.clear, lineWidth: 1.5)
+                                .stroke(selected == opt ? App180Colors.accentGreen : App180Colors.inputBorder, lineWidth: selected == opt ? 1.5 : 1)
                         )
                         .cornerRadius(14)
                     }
