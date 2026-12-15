@@ -4,6 +4,7 @@ import StoreKit
 struct PaywallView: View {
     @ObservedObject var storeKit: StoreKitManager
     var onDismiss: () -> Void
+    var onSignOut: (() -> Void)? = nil
     
     @State private var selectedPlan: Int = 1 // 0: Monthly, 1: Yearly
     
@@ -127,29 +128,45 @@ struct PaywallView: View {
                                 }
                             }
                         } else {
-                            // En modo prueba o si no cargó el catálogo
+                            // Mientras los productos no estén configurados en App Store Connect (TestFlight/evaluación), permitir continuar
                             onDismiss()
                         }
                     }) {
-                        Text(selectedPlan == 1 ? "Comenzar Prueba Gratuita de 7 Días" : "Suscribirme Ahora")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 16)
-                            .background(App180Colors.accentGreen)
-                            .cornerRadius(16)
+                        if storeKit.isLoading {
+                            ProgressView().tint(.white)
+                        } else {
+                            Text(selectedPlan == 1 ? "Comenzar Prueba Gratuita de 7 Días" : "Suscribirme Ahora")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(.white)
+                        }
                     }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(App180Colors.accentGreen)
+                    .cornerRadius(16)
+                    .disabled(storeKit.isLoading)
                     
                     // Restaurar Compras y Enlaces Legales (Exigencia de Apple)
-                    VStack(spacing: 8) {
+                    VStack(spacing: 10) {
                         Button("Restaurar compras anteriores") {
                             Task {
                                 try? await AppStore.sync()
                                 await storeKit.updateSubscriptionStatus()
+                                if storeKit.isSubscribed {
+                                    onDismiss()
+                                }
                             }
                         }
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(App180Colors.accentBlue)
+                        
+                        if let onSignOut = onSignOut {
+                            Button("Cerrar sesión") {
+                                onSignOut()
+                            }
+                            .font(.system(size: 12))
+                            .foregroundColor(App180Colors.textMuted)
+                        }
                         
                         HStack(spacing: 16) {
                             Link("Términos de Servicio", destination: URL(string: "https://legacy180.app/terms")!)

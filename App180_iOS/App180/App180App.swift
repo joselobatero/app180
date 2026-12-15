@@ -38,11 +38,12 @@ struct ContentView: View {
     @EnvironmentObject var themeManager: ThemeManager
     
     @State private var hasCompletedOnboarding: Bool = false
+    @State private var paywallDismissed: Bool = false
     
     var body: some View {
         Group {
             if authService.isAuthenticated {
-                let hasAccess = storeKit.isSubscribed || authService.isWhitelistedTester
+                let hasAccess = storeKit.isSubscribed || authService.isWhitelistedTester || paywallDismissed
                 
                 if hasAccess {
                     MainTabView(
@@ -52,9 +53,16 @@ struct ContentView: View {
                         storeKit: storeKit
                     )
                 } else {
-                    PaywallView(storeKit: storeKit) {
-                        // Dismiss handler
-                    }
+                    PaywallView(
+                        storeKit: storeKit,
+                        onDismiss: {
+                            paywallDismissed = true
+                        },
+                        onSignOut: {
+                            paywallDismissed = false
+                            authService.signOut()
+                        }
+                    )
                 }
             } else {
                 OnboardingView(
