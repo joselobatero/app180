@@ -169,9 +169,9 @@ struct PaywallView: View {
                         }
                         
                         HStack(spacing: 16) {
-                            Link("Términos de Servicio", destination: URL(string: "https://legacy180.app/terms")!)
+                            Link("Términos de Uso (EULA)", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                             Text("•")
-                            Link("Política de Privacidad", destination: URL(string: "https://legacy180.app/privacy")!)
+                            Link("Política de Privacidad", destination: URL(string: "https://docs.google.com/document/d/e/2PACX-1vQ5MIBgiWgWx8HyCLUkxjB-hAnyQkJt6breUSlfyFZEbugafFwo8blx6zYtXMwmoBUHUGk3BlVnAJ7U/pub")!)
                         }
                         .font(.system(size: 11))
                         .foregroundColor(App180Colors.textMuted)
