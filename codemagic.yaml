@@ -1,0 +1,151 @@
+workflows:
+  ios-testflight:
+    name: Build & Deploy App180 iOS to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      groups:
+        - apple_credentials
+      xcode: latest
+    scripts:
+      - name: Verify Apple Environment Variables
+        script: |
+          missing=0
+          [ -z "$APPLE_TEAM_ID" ] && echo "ERROR: Falta APPLE_TEAM_ID" && missing=1
+          [ -z "$ASC_KEY_ID" ] && echo "ERROR: Falta ASC_KEY_ID" && missing=1
+          [ -z "$ASC_ISSUER_ID" ] && echo "ERROR: Falta ASC_ISSUER_ID" && missing=1
+          [ -z "$ASC_KEY_BASE64" ] && echo "ERROR: Falta ASC_KEY_BASE64" && missing=1
+          if [ "$missing" -ne 0 ]; then exit 1; fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep iphoneos
+
+      - name: Install XcodeGen
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL --retry 5 --retry-delay 5 https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip
+            unzip -q -o /tmp/xcodegen.zip -d /tmp
+            cd /tmp/xcodegen
+            ./install.sh
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode Project & Resolve Firebase Packages
+        script: |
+          cd App180_iOS
+          xcodegen generate
+          xcodebuild -resolvePackageDependencies \
+            -project App180.xcodeproj \
+            -scheme App180
+
+      - name: Configure App Store Connect API Key & Cleanup Stale Dev Certs
+        script: |
+          mkdir -p /tmp/apple_keys
+          KEY_FILE="/tmp/apple_keys/AuthKey_${ASC_KEY_ID}.p8"
+          python3 - "$KEY_FILE" << 'EOF'
+          import base64, os, re, sys
+
+          out_path = sys.argv[1]
+          raw = os.environ.get("ASC_KEY_BASE64", "").strip()
+
+          pem = None
+          if "BEGIN PRIVATE KEY" in raw:
+              pem = raw.replace("\r\n", "\n").replace("\r", "\n")
+          else:
+              cleaned = re.sub(r"\s+", "", raw)
+              decoded = base64.b64decode(cleaned)
+              for enc in ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be"):
+                  try:
+                      txt = decoded.decode(enc)
+                      if "BEGIN PRIVATE KEY" in txt:
+                          pem = txt.replace("\r\n", "\n").replace("\r", "\n").strip()
+                          break
+                  except Exception:
+                      pass
+              if pem is None:
+                  b64 = base64.b64encode(decoded).decode("ascii")
+                  lines = [b64[i:i+64] for i in range(0, len(b64), 64)]
+                  pem = "-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----"
+
+          with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+              f.write(pem.strip() + "\n")
+          EOF
+          chmod 600 "$KEY_FILE"
+          openssl pkey -in "$KEY_FILE" -noout
+
+          python3 - "$KEY_FILE" "$ASC_KEY_ID" "$ASC_ISSUER_ID" << 'EOF'
+          import base64, json, subprocess, sys, time, urllib.request
+
+          key_file, key_id, issuer_id = sys.argv[1], sys.argv[2], sys.argv[3]
+
+          def b64url(data: bytes) -> str:
+              return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+          def der_to_raw_rs(der: bytes) -> bytes:
+              assert der[0] == 0x30
+              idx = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+              assert der[idx] == 0x02
+              r_len = der[idx + 1]
+              r = int.from_bytes(der[idx + 2 : idx + 2 + r_len], "big")
+              idx = idx + 2 + r_len
+              assert der[idx] == 0x02
+              s_len = der[idx + 1]
+              s = int.from_bytes(der[idx + 2 : idx + 2 + s_len], "big")
+              return r.to_bytes(32, "big") + s.to_bytes(32, "big")
+
+          now = int(time.time())
+          header = b64url(json.dumps({"alg": "ES256", "kid": key_id, "typ": "JWT"}, separators=(",", ":")).encode())
+          payload = b64url(json.dumps({"iss": issuer_id, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"}, separators=(",", ":")).encode())
+          signing_input = f"{header}.{payload}".encode("ascii")
+
+          der_sig = subprocess.check_output(
+              ["openssl", "dgst", "-sha256", "-sign", key_file],
+              input=signing_input,
+          )
+          token = f"{header}.{payload}.{b64url(der_to_raw_rs(der_sig))}"
+
+          headers = {"Authorization": f"Bearer {token}"}
+          url = "https://api.appstoreconnect.apple.com/v1/certificates?filter[certificateType]=DEVELOPMENT,IOS_DEVELOPMENT"
+          req = urllib.request.Request(url, headers=headers)
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          for c in data.get("data", []):
+              cid = c["id"]
+              del_req = urllib.request.Request(
+                  f"https://api.appstoreconnect.apple.com/v1/certificates/{cid}",
+                  headers=headers,
+                  method="DELETE",
+              )
+              with urllib.request.urlopen(del_req) as del_resp:
+                  print(f"Revoked stale Development cert {cid}: HTTP {del_resp.status}")
+          EOF
+
+      - name: Build, Sign & Upload to TestFlight
+        script: |
+          cd App180_iOS
+          BUILD_NUM=$((20 + ${PROJECT_BUILD_NUMBER:-1}))
+          echo "Building App180 version 1.0.0 ($BUILD_NUM)..."
+          xcodebuild archive \
+            -project App180.xcodeproj \
+            -scheme App180 \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath ./build/App180.xcarchive \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUM" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "/tmp/apple_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          /usr/libexec/PlistBuddy -c "Add :teamID string $APPLE_TEAM_ID" ExportOptions.plist || /usr/libexec/PlistBuddy -c "Set :teamID $APPLE_TEAM_ID" ExportOptions.plist
+          xcodebuild -exportArchive \
+            -archivePath ./build/App180.xcarchive \
+            -exportPath ./build/export \
+            -exportOptionsPlist ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "/tmp/apple_keys/AuthKey_${ASC_KEY_ID}.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" \
+            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+          rm -rf /tmp/apple_keys
