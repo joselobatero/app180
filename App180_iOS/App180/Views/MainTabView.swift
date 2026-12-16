@@ -6,44 +6,63 @@ struct MainTabView: View {
     @ObservedObject var gamification: GamificationManager
     @ObservedObject var storeKit: StoreKitManager
     @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var safariBlocker: SafariBlockerManager
+    @EnvironmentObject var screenTime: ScreenTimeManager
     
     @State private var selectedTab = 0
     @State private var showingSOS = false
     @State private var showingDevotional = false
+    @State private var showingProtection = false
     
     var body: some View {
         ZStack {
             TabView(selection: $selectedTab) {
-                // Tab 1: Dashboard
+                // Tab 1: Inicio (Dashboard)
                 DashboardView(
                     authService: authService,
                     firestoreService: firestoreService,
                     gamification: gamification,
                     onSOS: { showingSOS = true },
-                    onReadDevotional: { showingDevotional = true }
+                    onReadDevotional: { showingDevotional = true },
+                    onOpenProtection: { showingProtection = true }
                 )
                 .tabItem {
                     Label("Inicio", systemImage: "house.fill")
                 }
                 .tag(0)
                 
-                // Tab 2: Devocional
-                DevotionalView(gamification: gamification, onDismiss: { selectedTab = 0 })
+                // Tab 2: Recursos
+                ResourcesView(firestoreService: firestoreService)
                     .tabItem {
-                        Label("Devocional", systemImage: "book.fill")
+                        Label("Recursos", systemImage: "books.vertical.fill")
                     }
                     .tag(1)
                 
-                // Tab 3: Perfil y Ajustes
+                // Tab 3: Mi Proceso
+                ProcessView()
+                    .tabItem {
+                        Label("Proceso", systemImage: "target")
+                    }
+                    .tag(2)
+                
+                // Tab 4: Comunidad
+                CommunityView(firestoreService: firestoreService)
+                    .tabItem {
+                        Label("Comunidad", systemImage: "bubble.left.and.bubble.right.fill")
+                    }
+                    .tag(3)
+                
+                // Tab 5: Perfil y Ajustes
                 ProfileSettingsView(
                     authService: authService,
                     firestoreService: firestoreService,
-                    gamification: gamification
+                    gamification: gamification,
+                    onOpenProtection: { showingProtection = true }
                 )
                 .tabItem {
                     Label("Perfil", systemImage: "person.crop.circle.fill")
                 }
-                .tag(2)
+                .tag(4)
             }
             .tint(App180Colors.accentGreen)
         }
@@ -58,6 +77,10 @@ struct MainTabView: View {
             }
             .preferredColorScheme(themeManager.isDarkMode ? .dark : .light)
         }
+        .sheet(isPresented: $showingProtection) {
+            ProtectionSettingsView(safariBlocker: safariBlocker, screenTime: screenTime)
+                .preferredColorScheme(themeManager.isDarkMode ? .dark : .light)
+        }
     }
 }
 
@@ -66,10 +89,33 @@ struct ProfileSettingsView: View {
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
     @EnvironmentObject var themeManager: ThemeManager
+    @EnvironmentObject var safariBlocker: SafariBlockerManager
+    var onOpenProtection: () -> Void
     
     var body: some View {
         NavigationView {
             List {
+                Section(header: Text("Protección y Permisos")) {
+                    Button(action: onOpenProtection) {
+                        HStack {
+                            Image(systemName: safariBlocker.isBlockerEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                                .foregroundColor(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Escudo y Bloqueo Web")
+                                    .foregroundColor(App180Colors.textLight)
+                                    .fontWeight(.semibold)
+                                Text(safariBlocker.isBlockerEnabled ? "180 Blocker Activo" : "Desactivado — Toca para activar")
+                                    .font(.caption)
+                                    .foregroundColor(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(App180Colors.textMuted)
+                        }
+                    }
+                }
+                
                 Section(header: Text("Apariencia")) {
                     Toggle(isOn: $themeManager.isDarkMode) {
                         Label("Modo Oscuro", systemImage: themeManager.isDarkMode ? "moon.fill" : "sun.max.fill")
@@ -123,6 +169,17 @@ struct ProfileSettingsView: View {
                     }
                 }
                 
+                Section(header: Text("Suscripción")) {
+                    Button(action: {
+                        if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                            UIApplication.shared.open(url)
+                        }
+                    }) {
+                        Label("Gestionar Suscripción en Apple", systemImage: "creditcard.fill")
+                            .foregroundColor(App180Colors.accentBlue)
+                    }
+                }
+                
                 Section {
                     Button(role: .destructive, action: {
                         authService.signOut()
@@ -137,6 +194,9 @@ struct ProfileSettingsView: View {
                 }
             }
             .navigationTitle("Mi Perfil")
+            .onAppear {
+                safariBlocker.refreshStatus()
+            }
         }
     }
 }

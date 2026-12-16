@@ -4,9 +4,12 @@ struct DashboardView: View {
     @ObservedObject var authService: AuthenticationService
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
+    @EnvironmentObject var safariBlocker: SafariBlockerManager
+    @Environment(\.scenePhase) private var scenePhase
     
     var onSOS: () -> Void
     var onReadDevotional: () -> Void
+    var onOpenProtection: () -> Void = {}
     
     @State private var showingAddCommitment = false
     @State private var newCommitmentTitle = ""
@@ -57,6 +60,45 @@ struct DashboardView: View {
                     Text("La gracia abunda hoy. Camina con calma.")
                         .font(.system(size: 14))
                         .foregroundColor(App180Colors.textMuted)
+                }
+                
+                // Banner de Estado de Protección y Permisos
+                Button(action: onOpenProtection) {
+                    HStack(spacing: 14) {
+                        ZStack {
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill((safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange).opacity(0.2))
+                                .frame(width: 44, height: 44)
+                            Image(systemName: safariBlocker.isBlockerEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                                .font(.system(size: 20))
+                                .foregroundColor(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                        }
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(safariBlocker.isBlockerEnabled ? "Protección Web Activa" : "Activar Bloqueo y Permisos")
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundColor(App180Colors.textLight)
+                            Text(safariBlocker.isBlockerEnabled
+                                 ? "180 Blocker protegiendo Safari • Ver ajustes"
+                                 : "Tu escudo web está desactivado. Toca aquí para configurarlo.")
+                                .font(.system(size: 12))
+                                .foregroundColor(App180Colors.textMuted)
+                                .multilineTextAlignment(.leading)
+                        }
+                        
+                        Spacer()
+                        
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(App180Colors.textMuted)
+                    }
+                    .padding(14)
+                    .background(safariBlocker.isBlockerEnabled ? App180Colors.cardBackground : App180Colors.accentOrange.opacity(0.12))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16)
+                            .stroke(safariBlocker.isBlockerEnabled ? Color.clear : App180Colors.accentOrange.opacity(0.5), lineWidth: 1.5)
+                    )
+                    .cornerRadius(16)
                 }
                 
                 // Stats Grid
@@ -218,6 +260,14 @@ struct DashboardView: View {
             .padding(.horizontal, 20)
         }
         .background(App180Colors.darkBackground.ignoresSafeArea())
+        .onAppear {
+            safariBlocker.refreshStatus()
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .active {
+                safariBlocker.refreshStatus()
+            }
+        }
     }
 }
 
