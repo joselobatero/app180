@@ -58,6 +58,12 @@ struct ProtectionSettingsView: View {
                             .foregroundColor(App180Colors.textMuted)
                             .lineSpacing(3)
                         
+                        if !safariBlocker.reloadStatus.isEmpty {
+                            Text(safariBlocker.reloadStatus)
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundColor(safariBlocker.rulesLoadedOk ? App180Colors.accentGreen : App180Colors.accentRed)
+                        }
+                        
                         VStack(alignment: .leading, spacing: 10) {
                             StepGuideRow(number: "1", text: "Toca el botón azul «Abrir Ajustes» abajo.")
                             StepGuideRow(number: "2", text: "Si se abre la pantalla de «180», toca la flecha atrás (<) arriba a la izquierda para volver a la lista de Apps.")

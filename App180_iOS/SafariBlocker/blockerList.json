@@ -117,16 +117,97 @@
         },
         "action": {
             "type": "css-display-none",
-            "selector": "html, body"
+            "selector": "body"
         }
     },
     {
         "trigger": {
-            "url-filter": "^https?://[^/]*(porn|xxx|hentai|xvideos|xnxx|xhamster|redtube|youporn|chaturbate|stripchat|onlyfans|brazzers|spankbang)[^/]*"
+            "url-filter": "^https?://[^/]*porn"
         },
         "action": {
             "type": "css-display-none",
-            "selector": "html, body"
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*xvideos"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*xnxx"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*xhamster"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*onlyfans"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*hentai"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*chaturbate"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*stripchat"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*redtube"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
+        }
+    },
+    {
+        "trigger": {
+            "url-filter": "^https?://[^/]*xxx"
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "body"
         }
     }
 ]
