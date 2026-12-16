@@ -61,10 +61,72 @@
     },
     {
         "trigger": {
+            "url-filter": ".*",
+            "if-domain": [
+                "*pornhub.com",
+                "*xvideos.com",
+                "*xnxx.com",
+                "*xhamster.com",
+                "*redtube.com",
+                "*youporn.com",
+                "*tube8.com",
+                "*spankbang.com",
+                "*eporner.com",
+                "*txxx.com",
+                "*hqporner.com",
+                "*beeg.com",
+                "*brazzers.com",
+                "*bangbros.com",
+                "*naughtyamerica.com",
+                "*realitykings.com",
+                "*chaturbate.com",
+                "*stripchat.com",
+                "*bongacams.com",
+                "*cam4.com",
+                "*livejasmin.com",
+                "*myfreecams.com",
+                "*onlyfans.com",
+                "*fansly.com",
+                "*manyvids.com",
+                "*rule34.xxx",
+                "*nhentai.net",
+                "*hanime.tv",
+                "*hentaihaven.xxx",
+                "*e-hentai.org",
+                "*porntrex.com",
+                "*motherless.com",
+                "*youjizz.com",
+                "*tnaflix.com",
+                "*drtuber.com",
+                "*sunporno.com",
+                "*fapello.com",
+                "*coomer.su",
+                "*erome.com",
+                "*literotica.com",
+                "*sex.com",
+                "*porn.com",
+                "*xxx.com",
+                "*xv-videos.com",
+                "*pornhubpremium.com",
+                "*xvideos2.com",
+                "*xnxx2.com",
+                "*xhamster2.com",
+                "*xhamsterlive.com",
+                "*camsoda.com"
+            ]
+        },
+        "action": {
+            "type": "css-display-none",
+            "selector": "html, body"
+        }
+    },
+    {
+        "trigger": {
             "url-filter": "^https?://[^/]*(porn|xxx|hentai|xvideos|xnxx|xhamster|redtube|youporn|chaturbate|stripchat|onlyfans|brazzers|spankbang)[^/]*"
         },
         "action": {
-            "type": "block"
+            "type": "css-display-none",
+            "selector": "html, body"
         }
     }
 ]

@@ -240,29 +240,21 @@ struct OnboardingView: View {
                                     Image(systemName: "safari.fill")
                                         .font(.system(size: 28))
                                         .foregroundColor(App180Colors.accentBlue)
-                                    Text("Filtro Web en Safari")
+                                    Text("Paso 1: Filtro Web en Safari")
                                         .font(.system(size: 22, weight: .bold))
                                         .foregroundColor(App180Colors.textLight)
                                 }
                                 
-                                Text("Bloquea automáticamente miles de páginas pornográficas y contenido explícito directamente en Safari sin ralentizar tu navegación.")
+                                Text("Oculta y bloquea automáticamente sitios pornográficos y contenido adulto en Safari (incluyendo navegación privada).")
                                     .font(.system(size: 14))
                                     .foregroundColor(App180Colors.textMuted)
                                     .lineSpacing(4)
                                 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("Pasos sencillos para activar:")
-                                        .font(.system(size: 13, weight: .bold))
-                                        .foregroundColor(App180Colors.textLight)
-                                    Text("1. Ve a los Ajustes de tu iPhone.")
-                                        .font(.system(size: 13))
-                                        .foregroundColor(App180Colors.textMuted)
-                                    Text("2. Busca Safari → Bloqueadores de Contenido.")
-                                        .font(.system(size: 13))
-                                        .foregroundColor(App180Colors.textMuted)
-                                    Text("3. Enciende el interruptor de '180 Blocker'.")
-                                        .font(.system(size: 13))
-                                        .foregroundColor(App180Colors.textMuted)
+                                    StepGuideRow(number: "1", text: "Toca «Abrir Ajustes» abajo.")
+                                    StepGuideRow(number: "2", text: "Si abre la pantalla de «180», toca atrás (<) arriba a la izquierda.")
+                                    StepGuideRow(number: "3", text: "Busca «Safari» → «Extensiones» → «180».")
+                                    StepGuideRow(number: "4", text: "Enciende «Permitir extensión» y «Permitir en navegación privada».")
                                 }
                                 .padding(16)
                                 .background(App180Colors.cardBackground)
@@ -274,7 +266,7 @@ struct OnboardingView: View {
                                     }
                                     currentStep += 1
                                 }) {
-                                    Text("Abrir Ajustes de Safari")
+                                    Text("Abrir Ajustes de iPhone")
                                         .font(.system(size: 16, weight: .bold))
                                         .foregroundColor(.white)
                                         .frame(maxWidth: .infinity)
@@ -292,42 +284,52 @@ struct OnboardingView: View {
                             }
                             
                         case 8:
-                            // Activación de Screen Time (FamilyControls)
+                            // Bloqueo Global de Apple (Tiempo en Pantalla)
                             VStack(alignment: .leading, spacing: 16) {
                                 HStack {
-                                    Image(systemName: "hourglass")
+                                    Image(systemName: "lock.shield.fill")
                                         .font(.system(size: 28))
-                                        .foregroundColor(App180Colors.accentOrange)
-                                    Text("Escudo Screen Time")
+                                        .foregroundColor(App180Colors.accentGreen)
+                                    Text("Paso 2: Bloqueo Global")
                                         .font(.system(size: 22, weight: .bold))
                                         .foregroundColor(App180Colors.textLight)
                                 }
                                 
-                                Text("La tecnología oficial de Apple para limitar apps que te hagan tropezar y levantar el Escudo Protector 180.")
+                                Text("Para proteger también Chrome y todas las apps de tu iPhone, activa el filtro nativo de Apple en 30 segundos:")
                                     .font(.system(size: 14))
                                     .foregroundColor(App180Colors.textMuted)
                                     .lineSpacing(4)
                                 
+                                VStack(alignment: .leading, spacing: 10) {
+                                    StepGuideRow(number: "1", text: "Ve a Ajustes → Tiempo en pantalla.")
+                                    StepGuideRow(number: "2", text: "Activa «Restricciones de contenido y privacidad».")
+                                    StepGuideRow(number: "3", text: "Entra en «App Store, contenido web y juegos» → «Contenido web».")
+                                    StepGuideRow(number: "4", text: "Elige «Limitar sitios web para adultos».")
+                                }
+                                .padding(16)
+                                .background(App180Colors.cardBackground)
+                                .cornerRadius(14)
+                                
                                 Button(action: {
-                                    Task {
-                                        _ = await screenTime.requestAuthorization()
-                                        currentStep += 1
+                                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                                        UIApplication.shared.open(url)
                                     }
+                                    currentStep += 1
                                 }) {
                                     HStack {
                                         Image(systemName: "checkmark.shield.fill")
-                                        Text("Autorizar Screen Time")
+                                        Text("Abrir Ajustes")
                                             .font(.system(size: 16, weight: .bold))
                                     }
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 16)
-                                    .background(App180Colors.accentOrange)
+                                    .background(App180Colors.accentGreen)
                                     .cornerRadius(16)
                                 }
                                 
                                 Button(action: { currentStep += 1 }) {
-                                    Text("Configurar más tarde")
+                                    Text("Configurar más tarde desde Perfil")
                                         .font(.system(size: 14))
                                         .foregroundColor(App180Colors.textMuted)
                                         .frame(maxWidth: .infinity)
