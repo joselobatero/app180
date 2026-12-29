@@ -284,41 +284,31 @@ struct OnboardingView: View {
                             }
                             
                         case 8:
-                            // Bloqueo Global de Apple (Tiempo en Pantalla)
+                            // Escudo Total 180 (Apple Family Controls - 1 toque)
                             VStack(alignment: .leading, spacing: 16) {
                                 HStack {
                                     Image(systemName: "lock.shield.fill")
                                         .font(.system(size: 28))
                                         .foregroundColor(App180Colors.accentGreen)
-                                    Text("Paso 2: Bloqueo Global")
+                                    Text("Escudo Total 180")
                                         .font(.system(size: 22, weight: .bold))
                                         .foregroundColor(App180Colors.textLight)
                                 }
                                 
-                                Text("Para proteger también Chrome y todas las apps de tu iPhone, activa el filtro nativo de Apple en 30 segundos:")
+                                Text("Activa con 1 solo toque el escudo oficial de Apple para bloquear contenido adulto en Safari, Chrome y todas las apps de tu iPhone.")
                                     .font(.system(size: 14))
                                     .foregroundColor(App180Colors.textMuted)
                                     .lineSpacing(4)
                                 
-                                VStack(alignment: .leading, spacing: 10) {
-                                    StepGuideRow(number: "1", text: "Ve a Ajustes → Tiempo en pantalla.")
-                                    StepGuideRow(number: "2", text: "Activa «Restricciones de contenido y privacidad».")
-                                    StepGuideRow(number: "3", text: "Entra en «App Store, contenido web y juegos» → «Contenido web».")
-                                    StepGuideRow(number: "4", text: "Elige «Limitar sitios web para adultos».")
-                                }
-                                .padding(16)
-                                .background(App180Colors.cardBackground)
-                                .cornerRadius(14)
-                                
                                 Button(action: {
-                                    if let url = URL(string: UIApplication.openSettingsURLString) {
-                                        UIApplication.shared.open(url)
+                                    Task {
+                                        _ = await screenTime.requestAuthorizationAndActivate()
+                                        currentStep += 1
                                     }
-                                    currentStep += 1
                                 }) {
                                     HStack {
                                         Image(systemName: "checkmark.shield.fill")
-                                        Text("Abrir Ajustes")
+                                        Text("Activar Escudo Total 180 (1 toque)")
                                             .font(.system(size: 16, weight: .bold))
                                     }
                                     .foregroundColor(.white)

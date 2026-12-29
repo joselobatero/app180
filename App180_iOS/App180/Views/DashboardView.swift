@@ -5,6 +5,7 @@ struct DashboardView: View {
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
     @EnvironmentObject var safariBlocker: SafariBlockerManager
+    @EnvironmentObject var screenTime: ScreenTimeManager
     @Environment(\.scenePhase) private var scenePhase
     
     var onSOS: () -> Void
@@ -64,23 +65,24 @@ struct DashboardView: View {
                 
                 // Banner de Estado de Protección y Permisos
                 Button(action: onOpenProtection) {
+                    let isProtected = screenTime.isWebFilterActive
                     HStack(spacing: 14) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 12)
-                                .fill((safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange).opacity(0.2))
+                                .fill((isProtected ? App180Colors.accentGreen : App180Colors.accentOrange).opacity(0.2))
                                 .frame(width: 44, height: 44)
-                            Image(systemName: safariBlocker.isBlockerEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                            Image(systemName: isProtected ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                                 .font(.system(size: 20))
-                                .foregroundColor(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                                .foregroundColor(isProtected ? App180Colors.accentGreen : App180Colors.accentOrange)
                         }
                         
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(safariBlocker.isBlockerEnabled ? "Protección Web Activa" : "Activar Bloqueo y Permisos")
+                            Text(isProtected ? "Escudo Total 180 Activo" : "Activar Escudo Total 180")
                                 .font(.system(size: 15, weight: .bold))
                                 .foregroundColor(App180Colors.textLight)
-                            Text(safariBlocker.isBlockerEnabled
-                                 ? "180 Blocker protegiendo Safari • Ver ajustes"
-                                 : "Tu escudo web está desactivado. Toca aquí para configurarlo.")
+                            Text(isProtected
+                                 ? "Safari, Chrome y apps protegidas • Gestionar"
+                                 : "Activa el bloqueo real en 1 toque con Apple Screen Time.")
                                 .font(.system(size: 12))
                                 .foregroundColor(App180Colors.textMuted)
                                 .multilineTextAlignment(.leading)
@@ -93,10 +95,10 @@ struct DashboardView: View {
                             .foregroundColor(App180Colors.textMuted)
                     }
                     .padding(14)
-                    .background(safariBlocker.isBlockerEnabled ? App180Colors.cardBackground : App180Colors.accentOrange.opacity(0.12))
+                    .background(isProtected ? App180Colors.cardBackground : App180Colors.accentOrange.opacity(0.12))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16)
-                            .stroke(safariBlocker.isBlockerEnabled ? Color.clear : App180Colors.accentOrange.opacity(0.5), lineWidth: 1.5)
+                            .stroke(isProtected ? Color.clear : App180Colors.accentOrange.opacity(0.5), lineWidth: 1.5)
                     )
                     .cornerRadius(16)
                 }

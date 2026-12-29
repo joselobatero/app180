@@ -1,10 +1,18 @@
 import SwiftUI
+import FamilyControls
 
 struct ProtectionSettingsView: View {
     @ObservedObject var safariBlocker: SafariBlockerManager
     @ObservedObject var screenTime: ScreenTimeManager
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dismiss) private var dismiss
+    
+    @State private var showingActivityPicker = false
+    @State private var isActivating = false
+    
+    private var isFullyProtected: Bool {
+        screenTime.isWebFilterActive
+    }
     
     var body: some View {
         NavigationView {
@@ -14,20 +22,20 @@ struct ProtectionSettingsView: View {
                     HStack(spacing: 14) {
                         ZStack {
                             Circle()
-                                .fill((safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange).opacity(0.18))
+                                .fill((isFullyProtected ? App180Colors.accentGreen : App180Colors.accentOrange).opacity(0.18))
                                 .frame(width: 52, height: 52)
-                            Image(systemName: safariBlocker.isBlockerEnabled ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
+                            Image(systemName: isFullyProtected ? "checkmark.shield.fill" : "exclamationmark.shield.fill")
                                 .font(.system(size: 26))
-                                .foregroundColor(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                                .foregroundColor(isFullyProtected ? App180Colors.accentGreen : App180Colors.accentOrange)
                         }
                         
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(safariBlocker.isBlockerEnabled ? "Protección Safari Activa" : "Activa tu Protección en iPhone")
+                            Text(isFullyProtected ? "Escudo Total 180 Activo" : "Activa el Escudo Total 180")
                                 .font(.system(size: 18, weight: .bold))
                                 .foregroundColor(App180Colors.textLight)
-                            Text(safariBlocker.isBlockerEnabled
-                                 ? "La extensión 180 está bloqueando sitios para adultos en Safari."
-                                 : "Sigue estos 2 pasos simples para proteger tu iPhone.")
+                            Text(isFullyProtected
+                                 ? "Bloqueo global activo en Safari, Chrome y apps protegidas."
+                                 : "Activa el filtro oficial de Apple con 1 toque para proteger todo tu iPhone.")
                                 .font(.system(size: 13))
                                 .foregroundColor(App180Colors.textMuted)
                         }
@@ -37,23 +45,102 @@ struct ProtectionSettingsView: View {
                     .background(App180Colors.cardBackground)
                     .cornerRadius(18)
                     
-                    // CAPA 1: Filtro Web en Safari (Extensión 180)
+                    // CAPA 1 (PRINCIPAL): Escudo Total 180 (Apple Family Controls / Screen Time)
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
-                            Label("Paso 1: Extensión 180 en Safari", systemImage: "safari.fill")
+                            Label("1. Escudo Total 180 (Global)", systemImage: "lock.shield.fill")
                                 .font(.system(size: 16, weight: .bold))
-                                .foregroundColor(App180Colors.accentBlue)
+                                .foregroundColor(App180Colors.accentGreen)
                             Spacer()
-                            Text(safariBlocker.isBlockerEnabled ? "ACTIVO ✓" : "PENDIENTE")
+                            Text(screenTime.isWebFilterActive ? "ACTIVO ✓" : "PENDIENTE")
                                 .font(.system(size: 11, weight: .black))
                                 .foregroundColor(.white)
                                 .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
-                                .background(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.accentOrange)
+                                .background(screenTime.isWebFilterActive ? App180Colors.accentGreen : App180Colors.accentOrange)
                                 .cornerRadius(8)
                         }
                         
-                        Text("Oculta y bloquea automáticamente sitios pornográficos y contenido adulto cuando navegas en Safari (incluyendo navegación privada).")
+                        Text("Activa el bloqueo nativo de Apple en TODO tu iPhone: filtra sitios adultos y dibujos/cómics +18 en Safari, Chrome y cualquier navegador, y levanta el Escudo Rojo 180 sobre las apps de riesgo que elijas.")
+                            .font(.system(size: 13))
+                            .foregroundColor(App180Colors.textMuted)
+                            .lineSpacing(3)
+                        
+                        if let err = screenTime.lastError {
+                            Text(err)
+                                .font(.system(size: 12))
+                                .foregroundColor(App180Colors.accentRed)
+                        }
+                        
+                        if !screenTime.isAuthorized || !screenTime.isWebFilterActive {
+                            Button(action: {
+                                isActivating = true
+                                Task {
+                                    _ = await screenTime.requestAuthorizationAndActivate()
+                                    isActivating = false
+                                }
+                            }) {
+                                HStack {
+                                    if isActivating {
+                                        ProgressView().tint(.white)
+                                    } else {
+                                        Image(systemName: "checkmark.shield.fill")
+                                        Text("Activar Escudo Total 180 (1 toque)")
+                                            .fontWeight(.bold)
+                                    }
+                                }
+                                .font(.system(size: 15))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(App180Colors.accentGreen)
+                                .cornerRadius(12)
+                            }
+                            .disabled(isActivating)
+                        } else {
+                            // Ya está autorizado y activo: mostrar selector de apps/sitios
+                            Button(action: { showingActivityPicker = true }) {
+                                HStack {
+                                    Image(systemName: "apps.iphone")
+                                    Text(screenTime.protectedItemsCount > 0
+                                         ? "Apps y Sitios Protegidos (\(screenTime.protectedItemsCount)) • Editar"
+                                         : "Elegir Apps de Riesgo a Bloquear (ej. Chrome, X, Reddit)")
+                                        .fontWeight(.bold)
+                                }
+                                .font(.system(size: 14))
+                                .foregroundColor(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 14)
+                                .background(App180Colors.accentBlue)
+                                .cornerRadius(12)
+                            }
+                            
+                            Text("✓ Filtro automático de contenido adulto + lista de sitios y cómics +18 activo en Safari, Chrome y todas las apps.")
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundColor(App180Colors.accentGreen)
+                        }
+                    }
+                    .padding(18)
+                    .background(App180Colors.cardBackground)
+                    .cornerRadius(18)
+                    
+                    // CAPA 2 (COMPLEMENTO): Extensión 180 en Safari
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Label("2. Refuerzo Extra en Safari", systemImage: "safari.fill")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(App180Colors.accentBlue)
+                            Spacer()
+                            Text(safariBlocker.isBlockerEnabled ? "ACTIVO ✓" : "OPCIONAL")
+                                .font(.system(size: 11, weight: .black))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(safariBlocker.isBlockerEnabled ? App180Colors.accentGreen : App180Colors.textMuted)
+                                .cornerRadius(8)
+                        }
+                        
+                        Text("Capa adicional que oculta páginas explícitas directamente en Safari y navegación privada.")
                             .font(.system(size: 13))
                             .foregroundColor(App180Colors.textMuted)
                             .lineSpacing(3)
@@ -64,17 +151,16 @@ struct ProtectionSettingsView: View {
                                 .foregroundColor(safariBlocker.rulesLoadedOk ? App180Colors.accentGreen : App180Colors.accentRed)
                         }
                         
-                        VStack(alignment: .leading, spacing: 10) {
-                            StepGuideRow(number: "1", text: "Toca el botón azul «Abrir Ajustes» abajo.")
-                            StepGuideRow(number: "2", text: "Si se abre la pantalla de «180», toca la flecha atrás (<) arriba a la izquierda para volver a la lista de Apps.")
-                            StepGuideRow(number: "3", text: "Busca y toca «Safari» → luego entra en «Extensiones».")
-                            StepGuideRow(number: "4", text: "Toca «180» y enciende AMBOS interruptores: «Permitir extensión» y «Permitir en navegación privada».")
-                            StepGuideRow(number: "5", text: "Vuelve a esta app y verás el estado en verde ACTIVO ✓.")
+                        if !safariBlocker.isBlockerEnabled {
+                            VStack(alignment: .leading, spacing: 8) {
+                                StepGuideRow(number: "1", text: "Toca «Abrir Ajustes» → atrás (<) → Safari → Extensiones → 180.")
+                                StepGuideRow(number: "2", text: "Enciende «Permitir extensión» y «Permitir en navegación privada».")
+                            }
+                            .padding(12)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(App180Colors.cardLight.opacity(0.4))
+                            .cornerRadius(12)
                         }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(App180Colors.cardLight.opacity(0.4))
-                        .cornerRadius(12)
                         
                         HStack(spacing: 10) {
                             Button(action: {
@@ -90,13 +176,14 @@ struct ProtectionSettingsView: View {
                                 .font(.system(size: 14))
                                 .foregroundColor(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, 13)
+                                .padding(.vertical, 12)
                                 .background(App180Colors.accentBlue)
                                 .cornerRadius(12)
                             }
                             
                             Button(action: {
                                 safariBlocker.refreshStatus()
+                                screenTime.checkStatus()
                             }) {
                                 HStack {
                                     Image(systemName: "arrow.clockwise")
@@ -106,55 +193,10 @@ struct ProtectionSettingsView: View {
                                 .font(.system(size: 14))
                                 .foregroundColor(App180Colors.textLight)
                                 .padding(.horizontal, 16)
-                                .padding(.vertical, 13)
+                                .padding(.vertical, 12)
                                 .background(App180Colors.cardLight)
                                 .cornerRadius(12)
                             }
-                        }
-                    }
-                    .padding(18)
-                    .background(App180Colors.cardBackground)
-                    .cornerRadius(18)
-                    
-                    // CAPA 2: Bloqueo Global de Apple (protege Safari, Chrome y todas las apps)
-                    VStack(alignment: .leading, spacing: 14) {
-                        Label("Paso 2: Bloqueo Total en Todo el iPhone", systemImage: "lock.shield.fill")
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundColor(App180Colors.accentGreen)
-                        
-                        Text("Por políticas de Apple, las apps en iPhone no pueden controlar Chrome u otros navegadores. Para bloquear sitios para adultos en TODO tu iPhone (Safari, Chrome, Instagram, etc.), activa el escudo nativo de Apple en 30 segundos:")
-                            .font(.system(size: 13))
-                            .foregroundColor(App180Colors.textMuted)
-                            .lineSpacing(3)
-                        
-                        VStack(alignment: .leading, spacing: 10) {
-                            StepGuideRow(number: "1", text: "Abre Ajustes de tu iPhone y toca «Tiempo en pantalla».")
-                            StepGuideRow(number: "2", text: "Entra en «Restricciones de contenido y privacidad» y actívalo arriba.")
-                            StepGuideRow(number: "3", text: "Toca «App Store, contenido web y juegos» → «Contenido web».")
-                            StepGuideRow(number: "4", text: "Elige «Limitar sitios web para adultos».")
-                            StepGuideRow(number: "5", text: "Consejo de oro: pídele a tu Compañero de Batalla que cree el código de Tiempo en pantalla para que no puedas desactivarlo en un momento débil.")
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(App180Colors.cardLight.opacity(0.4))
-                        .cornerRadius(12)
-                        
-                        Button(action: {
-                            if let url = URL(string: UIApplication.openSettingsURLString) {
-                                UIApplication.shared.open(url)
-                            }
-                        }) {
-                            HStack {
-                                Image(systemName: "hand.raised.shield.fill")
-                                Text("Ir a Ajustes para activar Paso 2")
-                                    .fontWeight(.bold)
-                            }
-                            .font(.system(size: 14))
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 13)
-                            .background(App180Colors.accentGreen)
-                            .cornerRadius(12)
                         }
                     }
                     .padding(18)
@@ -173,12 +215,18 @@ struct ProtectionSettingsView: View {
                     Button("Listo") { dismiss() }
                 }
             }
+            .familyActivityPicker(isPresented: $showingActivityPicker, selection: $screenTime.activitySelection)
+            .onChange(of: screenTime.activitySelection) { _ in
+                screenTime.applyShields()
+            }
             .onAppear {
                 safariBlocker.refreshStatus()
+                screenTime.checkStatus()
             }
             .onChange(of: scenePhase) { newPhase in
                 if newPhase == .active {
                     safariBlocker.refreshStatus()
+                    screenTime.checkStatus()
                 }
             }
         }

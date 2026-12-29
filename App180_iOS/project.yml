@@ -22,6 +22,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legacy.app180
         INFOPLIST_FILE: App180/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App180/App180.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
@@ -36,6 +37,10 @@ targets:
         product: FirebaseFirestore
       - target: SafariBlocker
         embed: true
+      - target: ShieldConfigurationExtension
+        embed: true
+      - target: ShieldActionExtension
+        embed: true
 
   SafariBlocker:
     type: app-extension
@@ -47,6 +52,40 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legacy.app180.SafariBlocker
         INFOPLIST_FILE: SafariBlocker/Info.plist
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: "5.9"
+        CODE_SIGN_STYLE: Automatic
+
+  ShieldConfigurationExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ShieldConfigurationExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legacy.app180.ShieldConfiguration
+        INFOPLIST_FILE: ShieldConfigurationExtension/Info.plist
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_BITCODE: NO
+        SWIFT_VERSION: "5.9"
+        CODE_SIGN_STYLE: Automatic
+
+  ShieldActionExtension:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: ShieldActionExtension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.legacy.app180.ShieldAction
+        INFOPLIST_FILE: ShieldActionExtension/Info.plist
         MARKETING_VERSION: 1.0.0
         CURRENT_PROJECT_VERSION: 1
         TARGETED_DEVICE_FAMILY: "1"
