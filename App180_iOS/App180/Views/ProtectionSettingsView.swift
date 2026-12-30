@@ -124,10 +124,63 @@ struct ProtectionSettingsView: View {
                     .background(App180Colors.cardBackground)
                     .cornerRadius(18)
                     
-                    // CAPA 2 (COMPLEMENTO): Extensión 180 en Safari
+                    // CAPA 2: Escudo Web al Tipear y Buscar (Safari Web Extension con Contador, Versículo y Compromiso)
                     VStack(alignment: .leading, spacing: 14) {
                         HStack {
-                            Label("2. Refuerzo Extra en Safari", systemImage: "safari.fill")
+                            Label("2. Escudo al Tipear y Buscar (Safari)", systemImage: "keyboard.badge.eye")
+                                .font(.system(size: 16, weight: .bold))
+                                .foregroundColor(App180Colors.accentRed)
+                            Spacer()
+                            Text("RECOMENDADO")
+                                .font(.system(size: 10, weight: .black))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 4)
+                                .background(App180Colors.accentRed)
+                                .cornerRadius(8)
+                        }
+                        
+                        Text("Detecta al instante cuando tipeas o buscas términos explícitos o dibujos/cómics +18 en Google o Safari, y levanta la Pantalla Roja 180 con contador de 60s, versículo, tu compromiso y botón directo a la Sala de Rescate.")
+                            .font(.system(size: 13))
+                            .foregroundColor(App180Colors.textMuted)
+                            .lineSpacing(3)
+                        
+                        VStack(alignment: .leading, spacing: 8) {
+                            StepGuideRow(number: "1", text: "Toca «Abrir Ajustes» → atrás (<) → Safari → Extensiones → «180 Escudo Web».")
+                            StepGuideRow(number: "2", text: "Enciende «Permitir extensión» y «Permitir en navegación privada».")
+                            StepGuideRow(number: "3", text: "Abajo en Permisos → «Otros sitios web» → selecciona «Permitir».")
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(App180Colors.cardLight.opacity(0.4))
+                        .cornerRadius(12)
+                        
+                        Button(action: {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }) {
+                            HStack {
+                                Image(systemName: "shield.lefthalf.filled")
+                                Text("Activar 180 Escudo Web en Ajustes")
+                                    .fontWeight(.bold)
+                            }
+                            .font(.system(size: 14))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(App180Colors.accentRed)
+                            .cornerRadius(12)
+                        }
+                    }
+                    .padding(18)
+                    .background(App180Colors.cardBackground)
+                    .cornerRadius(18)
+                    
+                    // CAPA 3 (COMPLEMENTO): Extensión 180 Blocker en Safari
+                    VStack(alignment: .leading, spacing: 14) {
+                        HStack {
+                            Label("3. Refuerzo Extra en Safari", systemImage: "safari.fill")
                                 .font(.system(size: 16, weight: .bold))
                                 .foregroundColor(App180Colors.accentBlue)
                             Spacer()

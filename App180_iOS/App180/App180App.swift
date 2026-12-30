@@ -41,6 +41,7 @@ struct ContentView: View {
     
     @State private var hasCompletedOnboarding: Bool = false
     @State private var paywallDismissed: Bool = false
+    @State private var openSOSFromDeepLink: Bool = false
     
     var body: some View {
         Group {
@@ -52,7 +53,8 @@ struct ContentView: View {
                         authService: authService,
                         firestoreService: firestoreService,
                         gamification: gamification,
-                        storeKit: storeKit
+                        storeKit: storeKit,
+                        externalShowSOS: $openSOSFromDeepLink
                     )
                 } else {
                     PaywallView(
@@ -74,6 +76,12 @@ struct ContentView: View {
                 ) {
                     hasCompletedOnboarding = true
                 }
+            }
+        }
+        .onOpenURL { url in
+            if url.scheme == "app180" {
+                paywallDismissed = true
+                openSOSFromDeepLink = true
             }
         }
         .task {

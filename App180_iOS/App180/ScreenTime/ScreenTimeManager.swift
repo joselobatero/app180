@@ -16,7 +16,7 @@ class ScreenTimeManager: ObservableObject {
     private let webFilterKey = "app180_web_filter_active"
     
     // Lista extra (máximo 50 dominios permitidos por Apple) sumada al filtro inteligente .auto() de Apple.
-    // Incluye sitios adultos clásicos + sitios de dibujos, cómics, manga y anime +18.
+    // Incluye sitios adultos clásicos + sitios de dibujos, cómics, manga, anime y livecams +18.
     static let extraBlockedDomains: Set<WebDomain> = Set([
         "pornhub.com",
         "xvideos.com",
@@ -24,14 +24,26 @@ class ScreenTimeManager: ObservableObject {
         "xhamster.com",
         "redtube.com",
         "youporn.com",
+        "tube8.com",
         "spankbang.com",
         "eporner.com",
+        "txxx.com",
+        "hqporner.com",
+        "beeg.com",
         "brazzers.com",
+        "bangbros.com",
+        "naughtyamerica.com",
+        "realitykings.com",
         "chaturbate.com",
         "stripchat.com",
         "bongacams.com",
+        "cam4.com",
+        "livejasmin.com",
+        "myfreecams.com",
+        "camsoda.com",
         "onlyfans.com",
         "fansly.com",
+        "manyvids.com",
         "erome.com",
         "fapello.com",
         "coomer.su",
@@ -51,6 +63,8 @@ class ScreenTimeManager: ObservableObject {
         "porntrex.com",
         "motherless.com",
         "youjizz.com",
+        "serviporno.com",
+        "petardas.com",
         "sex.com",
         "porn.com",
         "xxx.com"

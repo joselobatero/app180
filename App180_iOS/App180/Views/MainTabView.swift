@@ -5,6 +5,7 @@ struct MainTabView: View {
     @ObservedObject var firestoreService: FirestoreService
     @ObservedObject var gamification: GamificationManager
     @ObservedObject var storeKit: StoreKitManager
+    @Binding var externalShowSOS: Bool
     @EnvironmentObject var themeManager: ThemeManager
     @EnvironmentObject var safariBlocker: SafariBlockerManager
     @EnvironmentObject var screenTime: ScreenTimeManager
@@ -69,6 +70,12 @@ struct MainTabView: View {
         .fullScreenCover(isPresented: $showingSOS) {
             SOSView(firestoreService: firestoreService) {
                 showingSOS = false
+                externalShowSOS = false
+            }
+        }
+        .onChange(of: externalShowSOS) { shouldOpen in
+            if shouldOpen {
+                showingSOS = true
             }
         }
         .sheet(isPresented: $showingDevotional) {
