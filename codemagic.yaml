@@ -122,6 +122,8 @@ workflows:
 
       - name: Build, Sign & Upload to TestFlight
         script: |
+          set -e
+          trap 'rm -rf /tmp/apple_keys' EXIT
           cd App180_iOS
           BUILD_NUM=$((20 + ${PROJECT_BUILD_NUMBER:-1}))
           echo "Building App180 version 1.0.0 ($BUILD_NUM)..."

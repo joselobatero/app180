@@ -71,6 +71,16 @@ targets:
         buildPhase: resources
       - path: WebShieldExtension/Resources/content.js
         buildPhase: resources
+      - path: WebShieldExtension/Resources/icon-48.png
+        buildPhase: resources
+      - path: WebShieldExtension/Resources/icon-96.png
+        buildPhase: resources
+      - path: WebShieldExtension/Resources/icon-128.png
+        buildPhase: resources
+      - path: WebShieldExtension/Resources/icon-256.png
+        buildPhase: resources
+      - path: WebShieldExtension/Resources/icon-512.png
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.legacy.app180.WebShield
