@@ -10,22 +10,26 @@
     "hentaihaven", "e-hentai", "gelbooru", "danbooru", "e621", "hitomi.la",
     "chochox", "vercomicsporno", "tmohentai", "hentaila", "porntrex",
     "motherless", "youjizz", "tnaflix", "drtuber", "sunporno", "literotica",
-    "serviporno", "petardas", "sex.com", "porn.com"
+    "serviporno", "petardas", "sex.com", "porn.com", "xfreehd", "youx.xxx",
+    "poringa", "orgasmatrix", "xv-videos", "pornone", "fuq.com", "gotporn"
   ];
 
-  // Palabras clave para detectar al TIPEAR, BUSCAR o en títulos/URLs (incluye español, inglés y dibujos/anime/cómics +18)
   const BLOCKED_KEYWORDS = [
     "porno", "pornografia", "pornografía", "porn", "xxx", "xvideos", "xnxx",
     "pornhub", "xhamster", "redtube", "youporn", "onlyfans", "chaturbate",
     "stripchat", "brazzers", "hentai", "ecchi", "rule34", "rule 34", "r34",
     "chochox", "vercomicsporno", "comics porno", "comic porno", "manga porno",
     "anime porno", "dibujos porno", "dibujos xxx", "dibujos eroticos",
-    "dibujos eróticos", "nhentai", "tmohentai", "gelbooru", "danbooru",
-    "nsfw", "nudes", "pack de", "packs filtrados", "desnuda", "desnudas",
-    "sin ropa", "tetas", "culonas", "follando", "cogiendo", "sexo explicito",
-    "sexo explícito", "videos xxx", "video xxx", "videos porno", "cams sexo",
+    "dibujos eróticos", "dibujos sin ropa", "nhentai", "tmohentai", "gelbooru",
+    "danbooru", "nsfw", "nudes", "pack de", "packs filtrados", "desnuda",
+    "desnudas", "desnudo", "sin ropa", "tetas", "culonas", "culo grande",
+    "follando", "cogiendo", "coger", "sexo explicito", "sexo explícito",
+    "videos xxx", "video xxx", "videos porno", "video porno", "cams sexo",
     "webcam porno", "milf", "gangbang", "creampie", "blowjob", "handjob",
-    "masturbacion", "masturbación", "fap", "erome", "fapello", "fansly"
+    "masturbacion", "masturbación", "fap", "erome", "fapello", "fansly",
+    "erotico", "erótico", "erotica", "erótica", "lenceria sexy", "bikini sexy",
+    "chicas calientes", "mujeres desnudas", "chicas desnudas", "poringa",
+    "sexmex", "bangbros", "spankbang", "eporner", "redgifs"
   ];
 
   const VERSES = [
@@ -62,7 +66,6 @@
     if (!text) return null;
     for (const kw of BLOCKED_KEYWORDS) {
       const nkw = normalizeText(kw);
-      // Coincidencia por palabra completa o frase para evitar falsos positivos
       const escaped = nkw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const regex = new RegExp("(^|[^a-z0-9])" + escaped + "([^a-z0-9]|$)", "i");
       if (regex.test(text)) {
@@ -80,10 +83,9 @@
       }
     }
 
-    // Revisar parámetros de búsqueda (Google, Bing, DuckDuckGo, YouTube, Yahoo, Yandex, etc.)
     try {
       const params = new URLSearchParams(window.location.search);
-      const queryKeys = ["q", "p", "text", "search_query", "query", "k", "wd"];
+      const queryKeys = ["q", "p", "text", "search_query", "query", "k", "wd", "s"];
       for (const k of queryKeys) {
         const val = params.get(k);
         if (val) {
@@ -109,9 +111,11 @@
 
     const verse = VERSES[Math.floor(Math.random() * VERSES.length)];
     let seconds = 60;
+    let rendered = false;
 
     const render = () => {
-      if (!document.documentElement) return;
+      if (rendered || !document.documentElement) return;
+      rendered = true;
       document.documentElement.innerHTML = `
         <head>
           <meta charset="utf-8" />
@@ -120,47 +124,52 @@
           <style>
             * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
             html, body {
-              width: 100%; min-height: 100vh;
-              background: linear-gradient(160deg, #7f1d1d 0%, #450a0a 55%, #0f172a 100%);
-              color: #f8fafc;
-              display: flex; align-items: center; justify-content: center;
+              display: flex !important;
+              visibility: visible !important;
+              opacity: 1 !important;
+              width: 100% !important;
+              min-height: 100vh !important;
+              background: linear-gradient(160deg, #991b1b 0%, #450a0a 55%, #0f172a 100%) !important;
+              color: #f8fafc !important;
+              align-items: center;
+              justify-content: center;
               padding: 20px;
             }
             .card {
               width: 100%; max-width: 420px;
-              background: rgba(15, 23, 42, 0.82);
-              border: 1px solid rgba(248, 113, 113, 0.35);
+              background: rgba(15, 23, 42, 0.88);
+              border: 1px solid rgba(248, 113, 113, 0.45);
               border-radius: 24px;
-              padding: 28px 22px;
+              padding: 26px 22px;
               text-align: center;
               box-shadow: 0 20px 50px rgba(0,0,0,0.55);
             }
             .badge {
               display: inline-block;
-              background: rgba(239, 68, 68, 0.22);
+              background: rgba(239, 68, 68, 0.25);
               color: #fca5a5;
               font-size: 12px; font-weight: 800; letter-spacing: 1.4px;
               padding: 6px 14px; border-radius: 999px; margin-bottom: 14px;
             }
             h1 { font-size: 24px; font-weight: 900; margin-bottom: 8px; color: #ffffff; }
-            .sub { font-size: 14px; color: #cbd5e1; line-height: 1.45; margin-bottom: 20px; }
+            .sub { font-size: 14px; color: #cbd5e1; line-height: 1.45; margin-bottom: 18px; }
             .timer-box {
-              background: rgba(239, 68, 68, 0.16);
-              border: 1px solid rgba(248, 113, 113, 0.35);
-              border-radius: 18px; padding: 16px; margin-bottom: 18px;
+              background: rgba(239, 68, 68, 0.18);
+              border: 1px solid rgba(248, 113, 113, 0.4);
+              border-radius: 18px; padding: 16px; margin-bottom: 16px;
             }
-            .timer-num { font-size: 42px; font-weight: 900; color: #ffffff; line-height: 1; }
+            .timer-num { font-size: 44px; font-weight: 900; color: #ffffff; line-height: 1; }
             .timer-label { font-size: 13px; color: #fecaca; margin-top: 6px; font-weight: 600; }
             .verse-box {
-              background: rgba(30, 41, 59, 0.85);
-              border-radius: 16px; padding: 16px; text-align: left; margin-bottom: 16px;
+              background: rgba(30, 41, 59, 0.9);
+              border-radius: 16px; padding: 15px; text-align: left; margin-bottom: 14px;
             }
             .verse-ref { font-size: 12px; font-weight: 800; color: #fbbf24; margin-bottom: 6px; text-transform: uppercase; }
             .verse-text { font-size: 14px; font-style: italic; color: #f1f5f9; line-height: 1.5; }
             .commitment {
-              background: rgba(16, 185, 129, 0.14);
-              border: 1px solid rgba(52, 211, 153, 0.35);
-              border-radius: 14px; padding: 12px 14px; margin-bottom: 20px;
+              background: rgba(16, 185, 129, 0.16);
+              border: 1px solid rgba(52, 211, 153, 0.4);
+              border-radius: 14px; padding: 12px 14px; margin-bottom: 18px;
               font-size: 13px; color: #a7f3d0; line-height: 1.4;
             }
             .btn-primary {
@@ -172,7 +181,7 @@
             }
             .btn-secondary {
               display: block; width: 100%; padding: 13px;
-              background: rgba(148, 163, 184, 0.16); color: #e2e8f0;
+              background: rgba(148, 163, 184, 0.18); color: #e2e8f0;
               border: none; border-radius: 14px; font-size: 14px; font-weight: 600;
             }
           </style>
@@ -247,12 +256,12 @@
     return;
   }
 
-  // 2. Detección EN TIEMPO REAL mientras el usuario TIPEA en cualquier barra de búsqueda o formulario
+  // 2. Detección EN TIEMPO REAL mientras el usuario TIPEA en cualquier barra de búsqueda o formulario (input y textarea de Google móvil)
   function inspectInputElement(el) {
-    if (!el) return;
+    if (!el || shieldActive) return;
     const tag = (el.tagName || "").toLowerCase();
     const type = (el.type || "").toLowerCase();
-    if (type === "password") return; // Nunca leer contraseñas
+    if (type === "password") return;
     const val = (tag === "input" || tag === "textarea") ? el.value : (el.isContentEditable ? el.innerText : "");
     const hit = containsBlockedKeyword(val);
     if (hit) {
@@ -262,6 +271,7 @@
   }
 
   document.addEventListener("input", (e) => inspectInputElement(e.target), true);
+  document.addEventListener("keyup", (e) => inspectInputElement(e.target), true);
   document.addEventListener("change", (e) => inspectInputElement(e.target), true);
   document.addEventListener("submit", (e) => {
     const form = e.target;
@@ -270,12 +280,20 @@
     }
   }, true);
 
-  // 3. Revisión de título de la página al cargar (para detectar sitios con dominios nuevos)
+  // 3. Revisión de título y meta description al cargar (para sitios con dominios nuevos)
   document.addEventListener("DOMContentLoaded", () => {
     if (shieldActive) return;
     const titleHit = containsBlockedKeyword(document.title || "");
     if (titleHit) {
       show180Shield("título explícito (" + titleHit + ")");
+      return;
+    }
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && metaDesc.content) {
+      const metaHit = containsBlockedKeyword(metaDesc.content);
+      if (metaHit) {
+        show180Shield("contenido explícito (" + metaHit + ")");
+      }
     }
   });
 
@@ -288,5 +306,5 @@
       const r = checkCurrentUrl();
       if (r) show180Shield(r);
     }
-  }, 600);
+  }, 500);
 })();
